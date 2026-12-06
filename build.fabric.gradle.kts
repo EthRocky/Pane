@@ -55,6 +55,17 @@ java {
     }
 }
 
+// A jar holds the code and its resources, never notes kept in the working tree: no markdown files,
+// nothing whose name starts with a dot, and nothing from docs/. The sources jar included.
+tasks.withType<Jar>().configureEach {
+    exclude("**/*.md", "**/.*", "**/.*/**", "docs/**")
+}
+
+// The MIT licence goes in every jar, as it asks to be kept with every copy.
+tasks.named<Jar>("jar") {
+    from(rootProject.file("LICENSE")) { rename { "LICENSE_pane" } }
+}
+
 tasks {
     processResources {
         fun MutableMap<String, String>.register(key: String, property: String) {
@@ -68,6 +79,7 @@ tasks {
             register("name", "mod.name")
             register("version", "mod.version")
             register("minecraft", "mod.mc_compat")
+            register("fabric_api", "mod.fabric_api_range")
         }
 
         filesMatching("fabric.mod.json") { expand(props) }

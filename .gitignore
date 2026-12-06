@@ -38,3 +38,10 @@ hs_err_*.log
 replay_*.log
 *.hprof
 *.jfr
+
+# run output
+logs/
+.lwjgl/
+
+# generated per version by Stonecutter
+versions/

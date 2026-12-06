@@ -12,7 +12,7 @@ import net.ethrocky.pane.render.PaneRenderer;
 /** Right-click menu. Items close the menu before running. Opens on the shared
  *  popup layer, so it floats above every window and click-away closes it.
  *
- *  Attach to any widget — the base Component routes right-clicks for you:
+ *  Attach to any widget; the base Component routes right-clicks for you:
  *  <pre>
  *  keyframe.contextMenu(() -> ContextMenu.of()
  *          .item("Delete", () -> deleteKeyframe(kf))
@@ -28,31 +28,48 @@ public class ContextMenu extends Component {
         align(Flex.Align.STRETCH);
     }
 
+    /** An empty menu. Add entries in the order they should appear.
+     *  @return a new menu */
     public static ContextMenu of() {
         return new ContextMenu();
     }
 
+    /** Adds a clickable entry. A press with any mouse button closes the menu, then runs the
+     *  action.
+     *  @param label the entry text
+     *  @param action runs after the menu closes, or null for an entry that only closes it
+     *  @return this menu, for chaining */
     public ContextMenu item(String label, Runnable action) {
         add(new Item(label, action, true));
         return this;
     }
 
-    /** A greyed, non-clickable entry (e.g. a heading or unavailable action). */
+    /** A greyed, non-clickable entry (e.g. a heading or unavailable action). Clicking it
+     *  leaves the menu open.
+     *  @param label the entry text
+     *  @return this menu, for chaining */
     public ContextMenu disabledItem(String label) {
         add(new Item(label, null, false));
         return this;
     }
 
+    /** Adds a thin horizontal line between groups of entries.
+     *  @return this menu, for chaining */
     public ContextMenu separator() {
         add(new Separator());
         return this;
     }
 
-    /** Opens at (x, y) — e.g. the mouse position of a hand-routed right-click. */
+    /** Opens at (x, y), e.g. the mouse position of a hand-routed right-click. It replaces
+     *  any open popup, and the host moves it back on screen if it would cross an edge.
+     *  @param x left edge in GUI pixels
+     *  @param y top edge in GUI pixels */
     public void openAt(double x, double y) {
         Popups.open(this, (int) x, (int) y);
     }
 
+    /** Fills the menu with the theme's raised surface colour and outlines it. The style's background
+     *  and border are not drawn. */
     @Override
     protected void paintSelf(PaneRenderer r, Theme theme) {
         r.fill(bounds, theme.surfaceRaised());

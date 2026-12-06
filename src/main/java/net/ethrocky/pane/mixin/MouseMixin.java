@@ -15,6 +15,12 @@ import org.spongepowered.asm.mixin.injection.callback.CallbackInfo;
  * While the overlay owns the mouse: clicks must not reach game keybinds and must
  * not re-grab the cursor mid-interaction. Clicks on the world (no window hovered)
  * behave exactly as vanilla. A vanilla Screen being open bypasses all of this.
+ *
+ * <p>Injects at the head of {@code MouseHandler.grabMouse}, the button handler
+ * ({@code onButton} from 1.21.9, {@code onPress} before) and {@code onScroll}. With a
+ * screen open, presses and wheel steps over overlay windows still go to the overlay when
+ * {@link PaneOverlay#wantsMouseOnScreen()} says so; a Pane screen's own tree is left to the
+ * screen.
  */
 @Mixin(MouseHandler.class)
 public class MouseMixin {
@@ -34,7 +40,7 @@ public class MouseMixin {
 
     /** Presses over a window are swallowed before keybinds (or an open Screen) see
      *  them; releases always pass so a held key can never get stuck. The overlay
-     *  receives every transition while it could own the mouse — a release belongs to
+     *  receives every transition while it could own the mouse: a release belongs to
      *  it even when the drag ended off-window. */
     //? if >=1.21.9 {
     @Inject(method = "onButton", at = @At("HEAD"), cancellable = true)

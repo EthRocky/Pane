@@ -32,6 +32,15 @@ public final class Pml {
     private Pml() {
     }
 
+    /** Builds a window from a PML document. The root element must be {@code <window>}, with
+     *  optional title, x, y and width attributes; each child element becomes one component (see
+     *  {@link #component}). DOCTYPE declarations are refused. Throws {@link PmlException} for
+     *  malformed XML, an unknown element, a negative width, height or grow, or a bind or action
+     *  that {@code ctx} cannot supply;
+     *  a numeric attribute that is not a number throws {@link NumberFormatException} instead.
+     *  @param xml the whole PML document as text
+     *  @param ctx supplies the states and actions the markup names
+     *  @return a new window, not yet shown; pass it to {@code PaneOverlay.addWindow} */
     public static Window window(String xml, PmlContext ctx) {
         Element root = parse(xml);
         if (!root.getTagName().equalsIgnoreCase("window")) {
@@ -39,13 +48,21 @@ public final class Pml {
         }
         Window win = Window.of(attr(root, "title", "Window"));
         win.at(intAttr(root, "x", 40), intAttr(root, "y", 40));
-        if (attrOrNull(root, "width") != null) win.style().width(intAttr(root, "width", 220));
+        if (attrOrNull(root, "width") != null) win.style().width(nonNegativeAttr(root, "width", 220));
         win.tag("window");
         common(win, root);
         for (Element child : children(root)) win.add(component(child, ctx));
         return win;
     }
 
+    /** Builds one component, and everything inside it, from a single parsed element. Known
+     *  elements: label, textinput, button, checkbox, slider, dropdown, listview, scroll,
+     *  colorpicker, progress, row, column and tabs (holding tab elements). Each component gets
+     *  the element name as its selector tag, plus id, class and grow when those attributes are
+     *  present. Throws the same exceptions as {@link #window}.
+     *  @param el the element to build, matched by name without regard to case
+     *  @param ctx supplies the states and actions the markup names
+     *  @return the new component */
     public static Component component(Element el, PmlContext ctx) {
         String tag = el.getTagName().toLowerCase();
         Component c = switch (tag) {
@@ -74,7 +91,7 @@ public final class Pml {
             case "listview" -> ListView.of(ctx.state(bind(el, tag), String.class, tag),
                     csv(attr(el, "items", "")));
             case "scroll" -> {
-                ScrollContainer sc = ScrollContainer.of(intAttr(el, "height", 150));
+                ScrollContainer sc = ScrollContainer.of(nonNegativeAttr(el, "height", 150));
                 for (Element child : children(el)) sc.add(component(child, ctx));
                 yield sc;
             }
@@ -122,8 +139,7 @@ public final class Pml {
                 if (!cls.isEmpty()) c.cssClass(cls);
             }
         }
-        String grow = attrOrNull(el, "grow");
-        if (grow != null) c.grow(Integer.parseInt(grow));
+        if (attrOrNull(el, "grow") != null) c.grow(nonNegativeAttr(el, "grow", 0));
     }
 
     // ---- XML helpers ----
@@ -172,6 +188,15 @@ public final class Pml {
     private static int intAttr(Element el, String name, int fallback) {
         String v = attrOrNull(el, name);
         return v != null ? Integer.parseInt(v) : fallback;
+    }
+
+    /** A size or grow weight. A negative one would only fail later, at layout, on the render thread. */
+    private static int nonNegativeAttr(Element el, String name, int fallback) {
+        int v = intAttr(el, name, fallback);
+        if (v < 0) {
+            throw new PmlException("<" + el.getTagName() + "> " + name + " cannot be negative, got: " + v);
+        }
+        return v;
     }
 
     private static float floatAttr(Element el, String name, float fallback) {

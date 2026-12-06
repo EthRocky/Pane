@@ -5,7 +5,7 @@ import org.lwjgl.glfw.GLFW;
 import java.util.HashMap;
 import java.util.Map;
 
-/** Hardware cursor shapes via GLFW standard cursors — created lazily, always set from
+/** Hardware cursor shapes via GLFW standard cursors: created lazily, always set from
  *  the render thread (which is GLFW's main thread). Shape 0 restores the default arrow.
  *  No callbacks are registered.
  *
@@ -36,7 +36,7 @@ final class CursorShapes {
         long cursor = CURSORS.computeIfAbsent(shape, GLFW::glfwCreateStandardCursor);
         if (cursor == 0L) {
             // Platform lacks this standard cursor (some Linux setups miss the
-            // diagonals) — fall back to a plain resize arrow.
+            // diagonals), so fall back to a plain resize arrow.
             cursor = CURSORS.computeIfAbsent(GLFW.GLFW_RESIZE_EW_CURSOR, GLFW::glfwCreateStandardCursor);
         }
         return cursor;

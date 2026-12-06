@@ -1,4 +1,5 @@
 license = "MIT"
+issueTrackerURL = "https://ethrocky.net/issues"
 
 modLoader = "javafml"
 loaderVersion = "[1,)"
@@ -8,8 +9,11 @@ modId = "${id}"
 displayName = "${name}"
 version = "${version}"
 authors = "EthRocky"
+displayURL = "https://ethrocky.net/projects/pane/wiki"
 description = "A GUI library: a modern component kit with an optional HTML/CSS-like authoring layer, rendered through Minecraft's own pipeline."
 logoFile = "assets/pane/icon.png"
+# NeoForge 26.2 takes the mod list icon from iconFile and warns in dev runs when only logoFile is set.
+iconFile = "assets/pane/icon.png"
 # Client-only: servers must not require it.
 displayTest = "IGNORE_ALL_VERSION"
 

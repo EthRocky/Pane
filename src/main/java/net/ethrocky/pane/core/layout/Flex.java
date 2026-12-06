@@ -5,9 +5,13 @@ public final class Flex {
     private Flex() {
     }
 
-    public enum Direction { ROW, COLUMN }
+    /** The main axis children are laid out along. */
+    public enum Direction {/** Left to right. */ ROW,/** Top to bottom. */ COLUMN }
 
-    public enum Justify { START, CENTER, END, SPACE_BETWEEN }
+    /** Where a run of children sits on the main axis when there is spare space and no child
+     *  grows. Growing children take the spare space, so justify then has no effect. */
+    public enum Justify {/** Packed at the start. */ START,/** Centred, with equal space before and after. */ CENTER,/** Packed at the end. */ END,/** First and last child at the edges, spare space shared between children; a single child sits at the start. */ SPACE_BETWEEN }
 
-    public enum Align { START, CENTER, END, STRETCH }
+    /** Where each child sits across the main axis. */
+    public enum Align {/** Against the start edge (top or left). */ START,/** Centred. */ CENTER,/** Against the end edge (bottom or right). */ END,/** Stretched to the container's full cross size. */ STRETCH }
 }

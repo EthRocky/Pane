@@ -2,8 +2,12 @@
 mod.id = "pane"
 mod.name = "Pane"
 mod.group = "net.ethrocky"
-mod.version = "0.4.0"
+mod.version = "0.5.0"
 
+# mod.fabric_api_range, in each Fabric block below, is the declared fabric-api requirement in
+# fabric.mod.json: the same floor Luminary declares for that Minecraft version, so the two never
+# ask for different builds. 1.21.9, which Luminary has no Fabric build for, takes the first
+# Fabric API build for the 1.21.9 release.
 deps.fabric_loader = "0.19.3"
 loomx.loom_version = "1.17-SNAPSHOT"
 
@@ -11,6 +15,7 @@ loomx.loom_version = "1.17-SNAPSHOT"
 mod.mc_releases = ["1.21"]
 [fabric."1.21"]
 mod.mc_compat = "=1.21"
+mod.fabric_api_range = ">=0.100.2"
 deps.fabric_api = "0.101.2+1.21"
 [neoforge."1.21"]
 mod.mc_compat = "[1.21]"
@@ -20,6 +25,7 @@ deps.neo_loader = "21.0.166"
 mod.mc_releases = ["1.21.1"]
 [fabric."1.21.1"]
 mod.mc_compat = "=1.21.1"
+mod.fabric_api_range = ">=0.102.0"
 deps.fabric_api = "0.116.11+1.21.1"
 [neoforge."1.21.1"]
 mod.mc_compat = "[1.21.1]"
@@ -29,13 +35,18 @@ deps.neo_loader = "21.1.248"
 mod.mc_releases = ["1.21.2"]
 [fabric."1.21.2"]
 mod.mc_compat = "=1.21.2"
-deps.fabric_api = "0.102.3+1.21.2"
+mod.fabric_api_range = ">=0.106.1"
+deps.fabric_api = "0.106.1+1.21.2"
+[neoforge."1.21.2"]
+mod.mc_compat = "[1.21.2]"
+deps.neo_loader = "21.2.1-beta"
 
 ["1.21.3"]
 mod.mc_releases = ["1.21.3"]
 [fabric."1.21.3"]
 mod.mc_compat = "=1.21.3"
-deps.fabric_api = "0.103.2+1.21.2"
+mod.fabric_api_range = ">=0.106.1"
+deps.fabric_api = "0.114.1+1.21.3"
 [neoforge."1.21.3"]
 mod.mc_compat = "[1.21.3]"
 deps.neo_loader = "21.3.97"
@@ -44,6 +55,7 @@ deps.neo_loader = "21.3.97"
 mod.mc_releases = ["1.21.4"]
 [fabric."1.21.4"]
 mod.mc_compat = "=1.21.4"
+mod.fabric_api_range = ">=0.110.5"
 deps.fabric_api = "0.110.5+1.21.4"
 [neoforge."1.21.4"]
 mod.mc_compat = "[1.21.4]"
@@ -53,6 +65,7 @@ deps.neo_loader = "21.4.157"
 mod.mc_releases = ["1.21.5"]
 [fabric."1.21.5"]
 mod.mc_compat = "=1.21.5"
+mod.fabric_api_range = ">=0.119.5"
 deps.fabric_api = "0.125.3+1.21.5"
 [neoforge."1.21.5"]
 mod.mc_compat = "[1.21.5]"
@@ -62,7 +75,8 @@ deps.neo_loader = "21.5.98"
 mod.mc_releases = ["1.21.6"]
 [fabric."1.21.6"]
 mod.mc_compat = "=1.21.6"
-deps.fabric_api = "0.125.2+1.21.6"
+mod.fabric_api_range = ">=0.127.0"
+deps.fabric_api = "0.128.2+1.21.6"
 [neoforge."1.21.6"]
 mod.mc_compat = "[1.21.6]"
 deps.neo_loader = "21.6.20-beta"
@@ -71,6 +85,7 @@ deps.neo_loader = "21.6.20-beta"
 mod.mc_releases = ["1.21.7"]
 [fabric."1.21.7"]
 mod.mc_compat = "=1.21.7"
+mod.fabric_api_range = ">=0.128.1"
 deps.fabric_api = "0.128.2+1.21.7"
 [neoforge."1.21.7"]
 mod.mc_compat = "[1.21.7]"
@@ -80,6 +95,7 @@ deps.neo_loader = "21.7.25-beta"
 mod.mc_releases = ["1.21.8"]
 [fabric."1.21.8"]
 mod.mc_compat = "=1.21.8"
+mod.fabric_api_range = ">=0.129.0"
 deps.fabric_api = "0.133.4+1.21.8"
 [neoforge."1.21.8"]
 mod.mc_compat = "[1.21.8]"
@@ -89,6 +105,7 @@ deps.neo_loader = "21.8.54"
 mod.mc_releases = ["1.21.9"]
 [fabric."1.21.9"]
 mod.mc_compat = "=1.21.9"
+mod.fabric_api_range = ">=0.133.14"
 deps.fabric_api = "0.133.14+1.21.9"
 [neoforge."1.21.9"]
 mod.mc_compat = "[1.21.9]"
@@ -98,7 +115,8 @@ deps.neo_loader = "21.9.16-beta"
 mod.mc_releases = ["1.21.10"]
 [fabric."1.21.10"]
 mod.mc_compat = "=1.21.10"
-deps.fabric_api = "0.134.1+1.21.10"
+mod.fabric_api_range = ">=0.137.0"
+deps.fabric_api = "0.138.4+1.21.10"
 [neoforge."1.21.10"]
 mod.mc_compat = "[1.21.10]"
 deps.neo_loader = "21.10.64"
@@ -107,6 +125,7 @@ deps.neo_loader = "21.10.64"
 mod.mc_releases = ["1.21.11"]
 [fabric."1.21.11"]
 mod.mc_compat = "=1.21.11"
+mod.fabric_api_range = ">=0.139.4"
 deps.fabric_api = "0.141.4+1.21.11"
 [neoforge."1.21.11"]
 mod.mc_compat = "[1.21.11]"
@@ -116,6 +135,7 @@ deps.neo_loader = "21.11.45"
 mod.mc_releases = ["26.1.2"]
 [fabric."26.1"]
 mod.mc_compat = "=26.1.2"
+mod.fabric_api_range = ">=0.147.0"
 deps.fabric_api = "0.148.0+26.1.2"
 [neoforge."26.1"]
 mod.mc_compat = "[26.1.2]"
@@ -125,7 +145,19 @@ deps.neo_loader = "26.1.2.95"
 mod.mc_releases = ["26.2"]
 [fabric."26.2"]
 mod.mc_compat = "=26.2"
+mod.fabric_api_range = ">=0.154.1"
 deps.fabric_api = "0.154.2+26.2"
 [neoforge."26.2"]
 mod.mc_compat = "[26.2]"
 deps.neo_loader = "26.2.0.62"
+
+["26.3"]
+mod.mc_releases = ["26.3"]
+[fabric."26.3"]
+mod.mc_compat = "=26.3"
+mod.fabric_api_range = ">=0.160.5"
+deps.fabric_loader = "0.20.1"
+deps.fabric_api = "0.165.2+26.3"
+[neoforge."26.3"]
+mod.mc_compat = "[26.3]"
+deps.neo_loader = "26.3.0.101"

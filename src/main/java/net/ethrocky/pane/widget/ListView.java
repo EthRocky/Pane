@@ -26,13 +26,21 @@ public class ListView extends Component {
         setItems(items);
     }
 
+    /** A single-select list. Rows are matched by their text, so keep the items unique.
+     *  @param selected holds the selected item's text, or null for none; clicking a row
+     *                  writes to it
+     *  @param items the row texts in order; the list is copied and no entry may be null
+     *  @return a new list */
     public static ListView of(State<String> selected, List<String> items) {
         return new ListView(selected, items);
     }
 
     /** Opt in to multi-select: ctrl-click toggles a row, shift-click takes the range from the
      *  last anchor, a plain click collapses back to one. The single-selection State keeps
-     *  tracking the most recent click either way, so property panels bound to it still work. */
+     *  tracking the most recent click either way, so property panels bound to it still work.
+     *  @param selection holds the selected items; the list writes a new set on each change and
+     *                   the State must not hold null
+     *  @return this list, for chaining */
     public ListView multiSelect(State<java.util.Set<String>> selection) {
         this.selection = selection;
         return this;
@@ -47,9 +55,13 @@ public class ListView extends Component {
     private int dropIndex = -1;     // insertion slot 0..items.size()
 
     /** Opt in to drag-reorder: rows can be dragged vertically; on drop the handler
-     *  gets (fromIndex, toIndex) — indices into the CURRENT item list — and is
+     *  gets (fromIndex, toIndex), indices into the CURRENT item list, and is
      *  expected to move the item in its backing data and call setItems again.
-     *  Plain clicks still select; a drag only starts after a few pixels of travel. */
+     *  Plain clicks still select; a drag only starts after a few pixels of travel.
+     *  Only the left button drags, and a drop back where the row started calls nothing.
+     *  @param onMove receives the row's old index and the index it should end up at, both
+     *                from 0; null turns reordering off
+     *  @return this list, for chaining */
     public ListView reorderable(java.util.function.BiConsumer<Integer, Integer> onMove) {
         this.onReorder = onMove;
         return this;
@@ -61,14 +73,27 @@ public class ListView extends Component {
 
     /** Right-clicking a row selects it, then opens the supplied menu (usually a
      *  ContextMenu) at the cursor on the shared popup layer. The function runs per
-     *  open with the clicked item, so the menu can reflect that row's state. */
+     *  open with the clicked item, so the menu can reflect that row's state. A row already in
+     *  a multi-selection keeps the selection as it is.
+     *  @param menuFor builds the menu for the clicked item; it may return null to open
+     *                 nothing. Null turns row menus off
+     *  @return this list, for chaining */
     public ListView rowContextMenu(java.util.function.Function<String, Component> menuFor) {
         this.rowMenu = menuFor;
         return this;
     }
 
+    /** Follows a row drag before the rows see the event; the pointer may leave the list. A release
+     *  that moves a row calls the {@link #reorderable} handler and is consumed. With no handler, the
+     *  default, events go straight to the rows. */
     @Override
     public boolean onMouse(UiEvent.Mouse e) {
+        if (!isEffectivelyEnabled()) {
+            // A drag cut short by enabled(false) must not drop on the release that follows.
+            dragFrom = -1;
+            dragLive = false;
+            dropIndex = -1;
+        }
         if (onReorder != null && dragFrom >= 0) {
             if (e.kind() == UiEvent.Kind.MOVE) {
                 if (!dragLive && Math.abs(e.y() - dragStartY) > 4) dragLive = true;
@@ -91,6 +116,14 @@ public class ListView extends Component {
         return super.onMouse(e);
     }
 
+    /** Drops a row drag in progress without moving anything. */
+    @Override
+    protected void interrupt() {
+        dragFrom = -1;
+        dragLive = false;
+        dropIndex = -1;
+    }
+
     /** Insertion slot for a pointer at {@code y}: before the first row whose middle
      *  the pointer is above, else after the last. */
     private int insertionIndexAt(double y) {
@@ -101,8 +134,15 @@ public class ListView extends Component {
         return children.size();
     }
 
+    /** Draws the rows, then a line in the accent colour where a dragged row would land. */
     @Override
     public void paint(PaneRenderer r, Theme theme) {
+        if (!isEffectivelyEnabled()) {
+            // Disabled through an ancestor: no mouse event reaches onMouse to clear this.
+            dragFrom = -1;
+            dragLive = false;
+            dropIndex = -1;
+        }
         super.paint(r, theme);
         if (dragLive && dropIndex >= 0 && !children.isEmpty()) {
             int y = dropIndex < children.size()
@@ -112,9 +152,18 @@ public class ListView extends Component {
         }
     }
 
-    /** Replaces all rows (e.g. when the backing data changes). */
+    /** Replaces all rows (e.g. when the backing data changes). Items that are gone are
+     *  dropped from the multi-selection; the single-selection State is left as it is. A
+     *  drag-reorder in progress is dropped when the rows change, since its indices no longer fit.
+     *  @param items the new row texts in order; the list is copied and no entry may be null */
     public void setItems(List<String> items) {
-        this.items = List.copyOf(items);
+        List<String> next = List.copyOf(items);
+        if (!next.equals(this.items)) {
+            dragFrom = -1;
+            dragLive = false;
+            dropIndex = -1;
+        }
+        this.items = next;
         children.clear();
         for (String item : this.items) add(new Row(this, item));
         if (selection != null) {
@@ -172,7 +221,7 @@ public class ListView extends Component {
 
         @Override
         protected boolean handleMouse(UiEvent.Mouse e) {
-            if (e.kind() == UiEvent.Kind.DOWN && e.inside(bounds)) {
+            if (e.kind() == UiEvent.Kind.DOWN && e.inside(bounds) && owner.isEffectivelyEnabled()) {
                 if (e.button() == 1 && owner.rowMenu != null) {
                     // Right-click targets the row: keep a multi-selection that already
                     // contains it; otherwise select just this row (no ctrl/shift semantics).
@@ -198,17 +247,23 @@ public class ListView extends Component {
 
         @Override
         protected void paintSelf(PaneRenderer r, Theme theme) {
+            boolean enabled = owner.isEffectivelyEnabled();
             boolean isSelected = owner.isSelected(item);
             boolean isFocused = item.equals(owner.selected.get());
-            if (isSelected) r.fill(bounds, theme.accent());
-            else if (hovered) r.fill(bounds, theme.border());
+            // Greyed: the selection survives as a muted band so the list still shows what it
+            // holds, but nothing lights up under the cursor.
+            if (isSelected) r.fill(bounds, enabled ? theme.accent() : theme.borderDisabled());
+            else if (hovered && enabled) r.fill(bounds, theme.border());
             // In multi-select the most recent click also gets an outline, so it stays clear
             // which row the property panel is showing.
             if (isFocused && owner.selection != null && !isSelected) {
-                r.border(bounds, theme.accent(), 1);
+                r.border(bounds, enabled ? theme.accent() : theme.borderDisabled(), 1);
             }
             int ty = bounds.y() + (bounds.h() - r.height()) / 2;
-            r.text(item, bounds.x() + 4, ty, isSelected ? theme.surface() : theme.text());
+            int color = !enabled ? (isSelected ? theme.text() : theme.textDisabled())
+                    : isSelected ? theme.surface()
+                    : theme.text();
+            r.text(item, bounds.x() + 4, ty, color);
         }
     }
 }

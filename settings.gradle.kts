@@ -31,7 +31,7 @@ stonecutter {
 
         match("1.21", "fabric", "neoforge")
         match("1.21.1", "fabric", "neoforge")
-        match("1.21.2", "fabric")                    // NeoForge skipped MC 1.21.2 entirely
+        match("1.21.2", "fabric", "neoforge")        // NeoForge 21.2 only ever reached beta
         match("1.21.3", "fabric", "neoforge")
         match("1.21.4", "fabric", "neoforge")
         match("1.21.5", "fabric", "neoforge")
@@ -43,6 +43,7 @@ stonecutter {
         match("1.21.11", "fabric", "neoforge")
         match("26.1", "fabric", "neoforge", version = "26.1.2")
         match("26.2", "fabric", "neoforge")
+        match("26.3", "fabric", "neoforge")
         vcsVersion = "26.2-fabric"
     }
 }

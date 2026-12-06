@@ -6,7 +6,9 @@ import java.util.concurrent.CopyOnWriteArrayList;
 import java.util.function.Consumer;
 
 /** Observable value holder. Widgets bind to a State and repaint when it changes;
- *  application code reads and writes it without knowing who is listening. */
+ *  application code reads and writes it without knowing who is listening.
+ *
+ *  @param <T> the type of the held value */
 public final class State<T> {
     private T value;
     private final List<Consumer<T>> listeners = new CopyOnWriteArrayList<>();
@@ -15,22 +17,33 @@ public final class State<T> {
         this.value = initial;
     }
 
+    /** Creates a state holding a starting value.
+     *  @param <T> the type of the held value
+     *  @param initial the starting value, which may be null
+     *  @return a new state with no listeners */
     public static <T> State<T> of(T initial) {
         return new State<>(initial);
     }
 
+    /** The current value.
+     *  @return the value, which may be null */
     public T get() {
         return value;
     }
 
-    /** Sets the value and notifies listeners. Equal values (by equals) are a no-op. */
+    /** Sets the value and notifies listeners. Equal values (by equals) are a no-op.
+     *  Listeners run straight away on the calling thread, in the order they were added.
+     *  @param newValue the new value, which may be null */
     public void set(T newValue) {
         if (Objects.equals(value, newValue)) return;
         value = newValue;
         for (Consumer<T> l : listeners) l.accept(newValue);
     }
 
-    /** Registers a listener; returns a Runnable that unsubscribes it. */
+    /** Registers a listener; returns a Runnable that unsubscribes it. The listener is not
+     *  called with the current value, only with later changes.
+     *  @param listener receives each new value
+     *  @return a Runnable that removes the listener when run */
     public Runnable onChange(Consumer<T> listener) {
         listeners.add(listener);
         return () -> listeners.remove(listener);

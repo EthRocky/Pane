@@ -12,14 +12,34 @@ public final class FlexLayout {
     }
 
     /** One child as the layout sees it. mainSize/crossSize are along/across
-     *  {@code dir}; grow 0 means fixed. */
+     *  {@code dir}; grow 0 means fixed.
+     *
+     *  @param mainSize measured size along the main axis in GUI pixels, 0 or more
+     *  @param crossSize measured size across the main axis in GUI pixels, 0 or more
+     *  @param grow share of the spare main-axis space, 0 or more */
     public record Item(int mainSize, int crossSize, int grow) {
+        /** Checks that no value is negative.
+         *  @param mainSize measured size along the main axis in GUI pixels
+         *  @param crossSize measured size across the main axis in GUI pixels
+         *  @param grow share of the spare main-axis space
+         *  @throws IllegalArgumentException if any value is negative */
         public Item {
             if (mainSize < 0 || crossSize < 0 || grow < 0)
                 throw new IllegalArgumentException("negative size or grow");
         }
     }
 
+    /** Places the items in order inside {@code inner} and returns one rectangle per item.
+     *  Positive spare space on the main axis goes to items with grow above 0, in proportion
+     *  to their weight; when none grows, {@code justify} places the run instead. Items are
+     *  never shrunk, so a run larger than {@code inner} overflows its end.
+     *  @param inner the area to fill, already inside any padding
+     *  @param dir the main axis
+     *  @param justify main-axis placement when no item grows
+     *  @param align cross-axis placement of each item
+     *  @param gap pixels between neighbouring items
+     *  @param items the measured items, in order
+     *  @return a new list with one rectangle per item in the same order; empty for no items */
     public static List<Rect> layout(Rect inner, Flex.Direction dir, Flex.Justify justify,
                                     Flex.Align align, int gap, List<Item> items) {
         int n = items.size();
@@ -55,7 +75,7 @@ public final class FlexLayout {
             extra[lastGrower] += free - distributed;
         }
 
-        // Justify only positions a packed run — with growers the space is consumed above.
+        // Justify only positions a packed run: with growers the space is consumed above.
         int offset = 0, interGap = 0;
         if (sumGrow == 0 && free > 0) {
             switch (justify) {

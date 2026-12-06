@@ -5,6 +5,10 @@
   "name": "${name}",
   "description": "A GUI library: a modern component kit with an optional HTML/CSS-like authoring layer, rendered through Minecraft's own pipeline.",
   "authors": ["EthRocky"],
+  "contact": {
+    "homepage": "https://ethrocky.net/projects/pane/wiki",
+    "issues": "https://ethrocky.net/issues"
+  },
   "license": "MIT",
   "icon": "assets/pane/icon.png",
   "environment": "*",
@@ -16,6 +20,6 @@
   "depends": {
     "fabricloader": ">=0.17",
     "minecraft": "${minecraft}",
-    "fabric-api": "*"
+    "fabric-api": "${fabric_api}"
   }
 }

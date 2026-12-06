@@ -1,5 +1,5 @@
 plugins {
-    id("net.neoforged.moddev") version "2.0.140"
+    id("net.neoforged.moddev") version "2.0.148"
     id("neoforge-mutex")
 }
 
@@ -45,6 +45,17 @@ java {
         vendor = JvmVendorSpec.ADOPTIUM
         languageVersion = JavaLanguageVersion.of(requiredJava.majorVersion)
     }
+}
+
+// A jar holds the code and its resources, never notes kept in the working tree: no markdown files,
+// nothing whose name starts with a dot, and nothing from docs/. The sources jar included.
+tasks.withType<Jar>().configureEach {
+    exclude("**/*.md", "**/.*", "**/.*/**", "docs/**")
+}
+
+// The MIT licence goes in every jar, as it asks to be kept with every copy.
+tasks.named<Jar>("jar") {
+    from(rootProject.file("LICENSE")) { rename { "LICENSE_pane" } }
 }
 
 tasks {

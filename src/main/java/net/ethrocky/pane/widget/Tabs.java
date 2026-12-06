@@ -20,7 +20,7 @@ public class Tabs extends Component {
 
     private Tabs() {
         style(Style.empty().padding(0).gap(4));
-        // Content tracks the width Tabs is given — a child's natural width must
+        // Content tracks the width Tabs is given; a child's natural width must
         // never push past the container (it clamps or wraps inside instead).
         align(net.ethrocky.pane.core.layout.Flex.Align.STRETCH);
         bar = Panel.row();
@@ -28,10 +28,17 @@ public class Tabs extends Component {
         add(bar);
     }
 
+    /** An empty tab set. The first tab added becomes the active one.
+     *  @return a new tab set */
     public static Tabs of() {
         return new Tabs();
     }
 
+    /** Adds a tab button to the end of the strip. The content component is kept while other
+     *  tabs are shown, so its widgets keep their state across switches.
+     *  @param title the text on the tab button
+     *  @param content what the tab shows when it is active
+     *  @return this tab set, for chaining */
     public Tabs tab(String title, Component content) {
         titles.add(title);
         contents.add(content);
@@ -40,14 +47,20 @@ public class Tabs extends Component {
         return this;
     }
 
+    /** Shows the tab at {@code index}, the same as clicking its button. An index out of range
+     *  or the tab already shown does nothing. The tab that goes out of sight lets go of the
+     *  keyboard and of any press or drag held in it, as {@link Component#remove} does.
+     *  @param index the tab position from 0, in the order the tabs were added */
     public void select(int index) {
         if (index == active || index < 0 || index >= contents.size()) return;
-        if (active >= 0) children.remove(contents.get(active));
+        if (active >= 0) remove(contents.get(active));
         active = index;
         add(contents.get(index));
         invalidate();
     }
 
+    /** Which tab is shown.
+     *  @return the index of the active tab, or -1 before any tab is added */
     public int active() {
         return active;
     }

@@ -9,7 +9,7 @@ import net.ethrocky.pane.core.style.Theme;
 import net.ethrocky.pane.render.PaneRenderer;
 
 /** HSV picker bound to a 0xRRGGBB State. The SV square is exact in the value
- *  axis (a column at saturation s is the linear ramp v·hsv(h,s,1) → black) and
+ *  axis (a column at saturation s is the linear ramp v·hsv(h,s,1) to black) and
  *  stepped across 24 strips in the saturation axis. */
 public class ColorPicker extends Component {
     private static final int STRIPS = 24;
@@ -25,14 +25,14 @@ public class ColorPicker extends Component {
 
     private ColorPicker(State<Integer> rgb) {
         this.rgb = rgb;
-        float[] hsv = rgbToHsv(rgb.get());
+        float[] hsv = rgbToHsv(rgbOr0());
         hue = hsv[0];
         sat = hsv[1];
         val = hsv[2];
         rgb.onChange(v -> {
-            if (selfWrite) return;
+            if (selfWrite || v == null) return;   // a blank-capable field may share the state
             float[] h = rgbToHsv(v);
-            // Grey/black values carry no hue or saturation information — keep ours
+            // Grey/black values carry no hue or saturation information, so keep ours
             // so the marker doesn't jump while an external writer passes through them.
             if (h[1] > 0) {
                 hue = h[0];
@@ -42,10 +42,17 @@ public class ColorPicker extends Component {
         });
     }
 
+    /** A picker 150 by 96 pixels by default (style width and height replace it): a
+     *  saturation and value square, a hue bar on the right, and a swatch with the hex code
+     *  underneath. Dragging writes the State on every move.
+     *  @param rgb the bound colour as 0xRRGGBB; null reads as black, and the picker always
+     *             writes a value with no alpha bits
+     *  @return a new colour picker */
     public static ColorPicker of(State<Integer> rgb) {
         return new ColorPicker(rgb);
     }
 
+    /** The style's width and height where set, otherwise 150 by 96 pixels. */
     @Override
     public Size measure(TextMeasurer tm) {
         return new Size(style.width != null ? style.width : 150,
@@ -60,6 +67,15 @@ public class ColorPicker extends Component {
         return new Rect(bounds.right() - 12, bounds.y(), 12, bounds.h() - 18);
     }
 
+    /** Ends a drag. The State keeps the last colour the drag wrote. */
+    @Override
+    protected void interrupt() {
+        drag = Drag.NONE;
+    }
+
+    /** A press in the square or the hue bar, with any mouse button, writes the colour under the
+     *  pointer and starts a drag that lasts until the release, even outside the picker. A press
+     *  elsewhere in the bounds is consumed and changes nothing. */
     @Override
     protected boolean handleMouse(UiEvent.Mouse e) {
         switch (e.kind()) {
@@ -112,14 +128,19 @@ public class ColorPicker extends Component {
 
     private void push() {
         selfWrite = true;
-        rgb.set(hsvToRgb(hue, sat, val));
-        selfWrite = false;
+        try {
+            rgb.set(hsvToRgb(hue, sat, val));
+        } finally {
+            selfWrite = false;   // a listener that throws must not leave the picker deaf to the State
+        }
     }
 
     private static float clamp01(double t) {
         return (float) Math.max(0, Math.min(1, t));
     }
 
+    /** Draws the square, the hue bar, their white markers, the swatch and the hex code. It looks the
+     *  same while disabled, and the style's background and border are not drawn. */
     @Override
     protected void paintSelf(PaneRenderer r, Theme theme) {
         Rect sv = svRect();
@@ -150,10 +171,16 @@ public class ColorPicker extends Component {
         // Swatch + hex readout.
         int by = bounds.bottom() - 12;
         Rect swatch = new Rect(bounds.x(), by, 12, 12);
-        r.fill(swatch, 0xFF000000 | rgb.get());
+        r.fill(swatch, 0xFF000000 | rgbOr0());
         r.border(swatch, theme.border(), 1);
-        r.text(String.format("#%06X", rgb.get() & 0xFFFFFF),
+        r.text(String.format("#%06X", rgbOr0() & 0xFFFFFF),
                 bounds.x() + 16, by + (12 - r.height()) / 2, theme.textDim());
+    }
+
+    /** The bound colour, with a blank (null) state reading as black. */
+    private int rgbOr0() {
+        Integer c = rgb.get();
+        return c == null ? 0 : c;
     }
 
     // ---- HSV math (package-visible for tests) ----
